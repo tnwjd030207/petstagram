@@ -1,5 +1,14 @@
 <?php
-session_start();
+// 세션 쿠키 설정: JS에서 쿠키를 못 읽게(HttpOnly) 하고,
+// 다른 사이트에서 날아온 POST 요청에는 쿠키가 안 붙게(SameSite=Lax) 한다. (CSRF 1차 방어)
+if (session_status() === PHP_SESSION_NONE) {
+    session_set_cookie_params([
+        'httponly' => true,
+        'samesite' => 'Lax',
+        'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+    ]);
+    session_start();
+}
 require_once __DIR__ . '/../config/database.php';
 
 // 로그인 여부 확인
