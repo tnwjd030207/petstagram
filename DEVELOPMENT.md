@@ -125,3 +125,13 @@ dogstagram/
   - `js/app.js`: `focusComment(postId)`가 인라인 입력창 포커스 대신 `openCommentSheet(postId)`를 호출하도록 변경. 바텀시트는 해당 게시물의 댓글을 API로 새로 불러와 표시하고, 새 댓글 작성도 바텀시트 안에서 바로 처리(작성 후 피드에 보이는 댓글 수 배지도 함께 갱신, 인라인 "모두 보기" 목록은 다음에 열 때 새로 불러오도록 캐시 무효화). 배경 클릭이나 닫기 버튼, 다른 게시물의 아이콘 클릭 시 정상적으로 닫히거나 전환됨. 기존 "댓글 N개 모두 보기" 인라인 펼치기 동작은 그대로 유지(변경 없음).
   - `css/style.css`: `.comment-sheet`/`.comment-sheet-backdrop` 등 슬라이드업 바텀시트 스타일 추가(트랜지션으로 아래→위 애니메이션, 최대 높이 75vh, 다크모드는 기존 `--bg-elevated`/`--border` 등 변수 재사용).
 - **검증**: 로컬에 PHP CLI가 없어 실행 검증은 미완료 — 배포 후 돋보기 → 게시물 상세에서 댓글 아이콘이 보이는지, 피드/상세 양쪽에서 댓글 아이콘 클릭 시 바텀시트가 올라오고 댓글 목록/작성이 정상 동작하는지, 배경 클릭으로 닫히는지 확인 필요.
+
+### 2026-12-01 — CSRF 방어 추가, 세션 쿠키 HttpOnly·SameSite 설정
+- **배경**: 코드를 점검해 보니 상태를 바꾸는 요청(로그인·가입·프로필 수정·업로드·게시물 삭제, 좋아요·팔로우·댓글 API)에 CSRF 검증이 없었음. 다른 사이트에서 로그인된 사용자의 브라우저로 요청을 보내게 만들 수 있는 상태.
+- **변경**:
+  - `includes/functions.php`: 세션 쿠키에 `HttpOnly`·`SameSite=Lax`(HTTPS면 `Secure`) 설정. 세션별 랜덤 토큰 도우미 `csrfToken()`/`csrfField()`/`csrfMeta()`/`isValidCsrf()`(`hash_equals` 비교)/`requireCsrfJson()`(403 JSON) 추가.
+  - `login.php`, `register.php`, `edit_profile.php`, `upload.php`, `post.php`(삭제): 폼에 hidden 토큰 추가, POST 처리 전에 검증하고 실패하면 403과 안내 문구. `upload.php`는 용량 초과로 `$_POST`가 비는 경우를 토큰 오류보다 먼저 구분.
+  - `api/like.php`, `api/follow.php`, `api/comment.php`: `requireCsrfJson()` 적용.
+  - `js/app.js`: `<meta name="csrf-token">` 값을 읽어 fetch 요청 4곳에 `X-CSRF-Token` 헤더로 전송.
+- **검증**: PHP 내장 서버 + MariaDB로 토큰 없음/틀린 토큰/올바른 토큰 케이스 23건을 curl로 확인(변경 전에는 상태 변경 요청이 모두 통과), 브라우저로 로그인·업로드·좋아요·댓글·팔로우 정상 동작 확인.
+- **알려진 한계**: `logout.php`는 GET 요청으로 로그아웃됨(다른 사이트가 링크/이미지로 로그아웃시킬 수 있음). 아직 수정하지 않음.
