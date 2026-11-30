@@ -29,6 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 
 // 댓글 작성
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    requireCsrfJson();
     $postId = (int)($_POST['post_id'] ?? 0);
     $text = trim($_POST['comment'] ?? '');
 

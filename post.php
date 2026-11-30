@@ -42,6 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete']) && $canDele
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<?= csrfMeta() ?>
 <title><?= h($post['username']) ?>의 게시물 · Petstagram</title>
 <script src="js/theme-init.js"></script>
 <link rel="stylesheet" href="css/style.css">

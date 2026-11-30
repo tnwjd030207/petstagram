@@ -37,6 +37,7 @@ $interests = parseInterests($profileUser['interests']);
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<?= csrfMeta() ?>
 <title><?= h($profileUser['username']) ?> · Petstagram</title>
 <script src="js/theme-init.js"></script>
 <link rel="stylesheet" href="css/style.css">

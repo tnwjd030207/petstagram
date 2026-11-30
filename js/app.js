@@ -1,10 +1,19 @@
 // ===== Petstagram 프론트엔드 스크립트 =====
 
+// POST 요청 헤더. 서버가 <head>의 meta 태그에 넣어 둔 CSRF 토큰을 같이 보낸다.
+function csrfHeaders() {
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    return {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'X-CSRF-Token': meta ? meta.content : ''
+    };
+}
+
 // 좋아요 토글 (버튼 클릭)
 function toggleLike(postId, btnEl) {
     fetch('api/like.php', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        headers: csrfHeaders(),
         body: 'post_id=' + encodeURIComponent(postId)
     })
     .then(res => res.json())
@@ -162,7 +171,7 @@ if (commentSheetForm) {
 
         fetch('api/comment.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            headers: csrfHeaders(),
             body: 'post_id=' + encodeURIComponent(postId) + '&comment=' + encodeURIComponent(text)
         })
         .then(res => res.json())
@@ -238,7 +247,7 @@ function submitComment(evt, postId) {
 
     fetch('api/comment.php', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        headers: csrfHeaders(),
         body: 'post_id=' + encodeURIComponent(postId) + '&comment=' + encodeURIComponent(text)
     })
     .then(res => res.json())
@@ -274,7 +283,7 @@ function toggleFollowBtn(btnEl) {
 
     fetch('api/follow.php', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        headers: csrfHeaders(),
         body: 'user_id=' + encodeURIComponent(userId)
     })
     .then(res => res.json())

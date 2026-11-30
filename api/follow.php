@@ -7,6 +7,7 @@ if (!isLoggedIn()) {
     echo json_encode(['error' => '로그인이 필요합니다.']);
     exit;
 }
+requireCsrfJson();
 
 $targetId = (int)($_POST['user_id'] ?? 0);
 $myId = $_SESSION['user_id'];
