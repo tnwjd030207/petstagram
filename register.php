@@ -8,7 +8,10 @@ if (isLoggedIn()) {
 
 $error = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isValidCsrf()) {
+    http_response_code(403);
+    $error = csrfErrorMessage();
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username'] ?? '');
     $email    = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
@@ -59,6 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php endif; ?>
 
             <form method="POST" class="auth-form">
+                <?= csrfField() ?>
                 <input type="text" name="username" placeholder="아이디" value="<?= h($_POST['username'] ?? '') ?>" required>
                 <input type="email" name="email" placeholder="이메일" value="<?= h($_POST['email'] ?? '') ?>" required>
                 <input type="password" name="password" placeholder="비밀번호 (4자 이상)" required>

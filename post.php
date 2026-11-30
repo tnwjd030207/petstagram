@@ -21,6 +21,11 @@ if (!$post) {
 $meta = getPostMeta($post['id'], $user['id']);
 $canDelete = $post['owner_id'] === $user['id'];
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isValidCsrf()) {
+    http_response_code(403);
+    exit(csrfErrorMessage());
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete']) && $canDelete) {
     $imagesToDelete = getPostImages($post['id'], $post['image_path']);
     $stmt = $db->prepare("DELETE FROM posts WHERE id = ?");
@@ -50,6 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete']) && $canDele
         <div class="topbar-actions">
             <?php if ($canDelete): ?>
             <form method="POST" onsubmit="return confirm('이 게시물을 삭제할까요?')">
+                <?= csrfField() ?>
                 <button type="submit" name="delete" value="1" class="topbar-icon" style="background:none;border:none;">
                     <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </button>

@@ -5,7 +5,10 @@ $user = currentUser();
 $db = getDB();
 $error = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isValidCsrf()) {
+    http_response_code(403);
+    $error = csrfErrorMessage();
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nickname = trim($_POST['nickname'] ?? '');
     $interests = buildInterestsString($_POST['interests'] ?? [], $_POST['interests_other'] ?? '');
     $bio = trim($_POST['bio'] ?? '');
@@ -58,6 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <main class="upload-main">
         <?php if ($error): ?><div class="auth-error"><?= h($error) ?></div><?php endif; ?>
         <form method="POST" enctype="multipart/form-data" class="upload-form">
+            <?= csrfField() ?>
             <div class="edit-avatar-row">
                 <img id="avatarPreview" class="profile-avatar" src="uploads/avatars/<?= h($user['profile_image']) ?>" onerror="this.src='assets/default_avatar.png'">
                 <label class="btn-outline btn-inline">

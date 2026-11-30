@@ -8,10 +8,16 @@ define('MAX_UPLOAD_BYTES', 20 * 1024 * 1024); // 20MB (이미지 1장당)
 $maxUploadLabel = (MAX_UPLOAD_BYTES / 1024 / 1024) . 'MB';
 $maxImages = maxPostImages();
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+// post_max_size 초과 시 PHP가 $_POST/$_FILES를 통째로 비우므로, 그 경우는 토큰 검사보다 용량 안내가 우선
+$postTooLarge = $_SERVER['REQUEST_METHOD'] === 'POST' && empty($_FILES) && empty($_POST) && !empty($_SERVER['CONTENT_LENGTH']);
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$postTooLarge && !isValidCsrf()) {
+    http_response_code(403);
+    $error = csrfErrorMessage();
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $caption = trim($_POST['caption'] ?? '');
 
-    if (empty($_FILES) && empty($_POST) && !empty($_SERVER['CONTENT_LENGTH'])) {
+    if ($postTooLarge) {
         // 서버의 post_max_size를 초과하면 PHP가 $_POST/$_FILES를 통째로 비워버림
         $error = "이미지 용량이 너무 커서 업로드할 수 없습니다. 사진 개수를 줄이거나 {$maxUploadLabel} 이하의 이미지로 시도해주세요.";
     } else {
@@ -122,6 +128,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endif; ?>
 
         <form method="POST" enctype="multipart/form-data" class="upload-form">
+            <?= csrfField() ?>
             <div class="upload-drop" id="uploadDrop">
                 <div id="previewCarousel" class="upload-preview-carousel" style="display:none"></div>
                 <div id="previewDots" class="carousel-dots" style="display:none"></div>
