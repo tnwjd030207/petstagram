@@ -2,7 +2,7 @@
 
 > 반려동물 전용 인스타그램 클론 — 강아지·고양이를 키우거나 좋아하는 사람들이 사진을 공유하고 구경하는 모바일 중심 SNS
 
-- 배포: http://ryu.io.kr/dogstagram/ <!-- 확인 필요: 지금도 열려 있는지 -->
+- 배포: http://ryu.io.kr/dogstagram/
 - 변경 이력: [`DEVELOPMENT.md`](DEVELOPMENT.md)
 
 ## 소개
